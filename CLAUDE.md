@@ -101,7 +101,10 @@ src/house_price/        # package code
   data/download.py      # download yearly files, extract area, write manifest
   data/clean.py         # cleaning rules + validate(); records rows removed per rule
   data/split.py         # time-based train / valid / test split (dates in config.py)
-scripts/                # entry points: download_data.py, clean_data.py
+  features.py           # derived features (postcode district)
+  evaluation.py         # MAE, MAPE, median APE
+  models/baseline.py    # median price by postcode district + type, with fallbacks
+scripts/                # download_data.py, clean_data.py, train_baseline.py
 tests/                  # pytest tests; tests/fixtures/ holds tiny fake CSVs
 data/                   # git-ignored
   raw/ppd/              # national yearly CSVs exactly as downloaded
@@ -131,4 +134,8 @@ ruff check .                       # lint
 pytest                             # tests (no network)
 python scripts/download_data.py    # download 2018-2025 and extract the area (~1.4 GB)
 python scripts/clean_data.py       # clean + validate -> data/processed/
+python scripts/train_baseline.py   # fit baseline on train, score on validation (2024)
 ```
+
+Baseline validation (2024) result, for reference: MAE £132k, MAPE 27.0%, median APE 18.8%.
+Test (2025) scores are produced only by the final evaluation step.
