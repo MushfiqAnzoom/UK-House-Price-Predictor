@@ -7,7 +7,7 @@ name = "house-price"
 version = "0.1.0"
 description = "End-to-end MLOps house price prediction service for England & Wales (HM Land Registry Price Paid Data)."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 # Runtime dependencies are added phase by phase, when they are first needed.
@@ -28,7 +28,7 @@ where = ["src"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 # E/W: pycodestyle, F: pyflakes, I: import sorting, UP: modern syntax, B: common bugs

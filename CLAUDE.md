@@ -44,6 +44,13 @@ Phase 0 (setup: repo, layout, safe defaults) comes before Phase 1.
 - Always split by **time** (train on older sales, test on newer), never a random split.
 - Data files are never committed. The download script must recreate them.
 
+## Decisions
+
+- **Python 3.13** venv (3.10 is end of life); `requires-python = ">=3.11"`.
+- **CPU by default.** The owner has an RTX 3060, but training and serving default to CPU:
+  results are reproducible, CI and the OCI server (ARM, no GPU) are CPU-only, and a small
+  tabular XGBoost model is fast on CPU. When XGBoost is added, expose `device` as a setting
+  (`cpu` default, optional `--device cuda`) rather than hard-coding the GPU.
 
 ## How to work with the owner
 

@@ -29,7 +29,7 @@ pytest         # tests
 python scripts/download_data.py   # download 2018-2025 data and extract the area (~1.4 GB)
 ```
 
-Requires Python 3.10+.
+Requires Python 3.11+ (developed on 3.13).
 
 ## Project layout
 
