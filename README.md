@@ -27,6 +27,7 @@ ruff check .   # lint
 pytest         # tests
 
 python scripts/download_data.py   # download 2018-2025 data and extract the area (~1.4 GB)
+python scripts/clean_data.py      # clean and validate the extract
 ```
 
 Requires Python 3.11+ (developed on 3.13).

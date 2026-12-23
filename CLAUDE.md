@@ -99,14 +99,20 @@ src/house_price/        # package code
   config.py             # paths, data source URL, area and default years
   data/schema.py        # Price Paid Data column names (files have no header)
   data/download.py      # download yearly files, extract area, write manifest
-scripts/                # entry points: download_data.py (train etc. to come)
+  data/clean.py         # cleaning rules + validate(); records rows removed per rule
+scripts/                # entry points: download_data.py, clean_data.py
 tests/                  # pytest tests; tests/fixtures/ holds tiny fake CSVs
 data/                   # git-ignored
   raw/ppd/              # national yearly CSVs exactly as downloaded
   interim/              # area extract (.parquet) + manifest with source SHA-256s
-  processed/            # cleaned data (next step)
+  processed/            # cleaned, typed data (.parquet) + cleaning report (.json)
 docs/                   # roadmap and notes
 ```
+
+Cleaning rules (in `data/clean.py`): standard (category A) sales only, valid postcode,
+property type D/S/T/F, tenure F/L, drop repeated sales (same address, date and price),
+price between £50k and £5m (fixed bounds, not quantiles, to avoid test-period leakage).
+Address columns are dropped. Malformed prices or dates raise rather than being dropped.
 
 Commands (PowerShell):
 
@@ -117,4 +123,5 @@ pip install -e ".[dev]"
 ruff check .                       # lint
 pytest                             # tests (no network)
 python scripts/download_data.py    # download 2018-2025 and extract the area (~1.4 GB)
+python scripts/clean_data.py       # clean + validate -> data/processed/
 ```
