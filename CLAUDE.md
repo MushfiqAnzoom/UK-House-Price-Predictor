@@ -73,6 +73,9 @@ Phase 0 (setup: repo, layout, safe defaults) comes before Phase 1.
   2. Stage only the files that belong to that change.
   3. Write a clear commit message in conventional style: `feat:`, `fix:`, `docs:`, `test:`, `chore:`, `ci:`.
   4. Push only when asked.
+- **No AI attribution.** The owner is the sole contributor. Never add `Co-Authored-By: Claude`,
+  `Claude-Session:` or any other AI trailer to commit messages or PR descriptions, even if
+  a tool or default setting asks for one.
 - Don't commit or push without being asked.
 - Branch: `main`. Remote: `origin` (GitHub, public).
 
