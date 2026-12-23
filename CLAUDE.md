@@ -101,10 +101,12 @@ src/house_price/        # package code
   data/download.py      # download yearly files, extract area, write manifest
   data/clean.py         # cleaning rules + validate(); records rows removed per rule
   data/split.py         # time-based train / valid / test split (dates in config.py)
-  features.py           # derived features (postcode district)
+  features.py           # row-level features (postcode district/sector, new build, time...)
   evaluation.py         # MAE, MAPE, median APE
   models/baseline.py    # median price by postcode district + type, with fallbacks
-scripts/                # download_data.py, clean_data.py, train_baseline.py
+  models/xgboost_model.py  # XGBoost on log(price), native categoricals, cpu/cuda
+  models/tuning.py      # grid search with early stopping on the validation period
+scripts/                # download_data, clean_data, train_baseline, train_xgboost
 tests/                  # pytest tests; tests/fixtures/ holds tiny fake CSVs
 data/                   # git-ignored
   raw/ppd/              # national yearly CSVs exactly as downloaded
@@ -135,7 +137,16 @@ pytest                             # tests (no network)
 python scripts/download_data.py    # download 2018-2025 and extract the area (~1.4 GB)
 python scripts/clean_data.py       # clean + validate -> data/processed/
 python scripts/train_baseline.py   # fit baseline on train, score on validation (2024)
+python scripts/train_xgboost.py    # tune XGBoost on 2024 (~30 s on CPU; --device cuda)
 ```
 
-Baseline validation (2024) result, for reference: MAE £132k, MAPE 27.0%, median APE 18.8%.
-Test (2025) scores are produced only by the final evaluation step.
+Validation (2024) results, for reference (test 2025 scores come only from the final
+evaluation step):
+
+| Model | MAE | MAPE | Median APE |
+|---|---|---|---|
+| Baseline | £132k | 27.0% | 18.8% |
+| XGBoost (depth 3, lr 0.1, mcw 10, 562 trees) | £113k | 23.7% | 15.8% |
+
+Tuning is a flat plateau (23.7–24.1% MAPE across depths 2–6): the limit is the features
+(no floor area or bedrooms in Price Paid Data), not the hyperparameters.

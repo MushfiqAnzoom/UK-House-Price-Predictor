@@ -29,6 +29,7 @@ pytest         # tests
 python scripts/download_data.py   # download 2018-2025 data and extract the area (~1.4 GB)
 python scripts/clean_data.py      # clean and validate the extract
 python scripts/train_baseline.py  # median-price baseline, scored on 2024
+python scripts/train_xgboost.py   # tune XGBoost on 2024 (add --device cuda for a GPU)
 ```
 
 Requires Python 3.11+ (developed on 3.13).
