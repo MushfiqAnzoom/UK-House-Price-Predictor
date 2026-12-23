@@ -100,6 +100,7 @@ src/house_price/        # package code
   data/schema.py        # Price Paid Data column names (files have no header)
   data/download.py      # download yearly files, extract area, write manifest
   data/clean.py         # cleaning rules + validate(); records rows removed per rule
+  data/split.py         # time-based train / valid / test split (dates in config.py)
 scripts/                # entry points: download_data.py, clean_data.py
 tests/                  # pytest tests; tests/fixtures/ holds tiny fake CSVs
 data/                   # git-ignored
@@ -113,6 +114,12 @@ Cleaning rules (in `data/clean.py`): standard (category A) sales only, valid pos
 property type D/S/T/F, tenure F/L, drop repeated sales (same address, date and price),
 price between £50k and £5m (fixed bounds, not quantiles, to avoid test-period leakage).
 Address columns are dropped. Malformed prices or dates raise rather than being dropped.
+
+Time split (in `data/split.py`, boundaries `VALID_START` / `TEST_START` in `config.py`):
+train 2018–2023, validation 2024 (for tuning), test 2025 (touched once, at the end).
+The final model is refit on train + validation (`TimeSplit.train_and_valid()`) with the
+tuned settings, then scored on test. Anything learned from data (area medians, encodings)
+must be fit on the training period only.
 
 Commands (PowerShell):
 
