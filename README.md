@@ -2,7 +2,8 @@
 
 An end-to-end MLOps project: a house price prediction service for England & Wales,
 built on [HM Land Registry Price Paid Data](https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads).
-It starts with one area (Hampshire / Portsmouth) to keep the data small.
+It starts with one area to keep the data small: an East London cluster of boroughs
+(Newham, Tower Hamlets, Waltham Forest, Redbridge, Barking & Dagenham).
 
 The model is kept simple on purpose. The point of the project is the production pipeline
 around it: reproducible data, experiment tracking, a tested API, CI/CD, scheduled
@@ -24,6 +25,8 @@ pip install -e ".[dev]"
 
 ruff check .   # lint
 pytest         # tests
+
+python scripts/download_data.py   # download 2018-2025 data and extract the area (~1.4 GB)
 ```
 
 Requires Python 3.10+.
@@ -34,7 +37,7 @@ Requires Python 3.10+.
 src/house_price/   # package code (data, features, models, api)
 scripts/           # entry points, e.g. download and train
 tests/             # pytest tests
-data/              # git-ignored; raw/ and processed/, recreated by scripts
+data/              # git-ignored; raw/, interim/ and processed/, recreated by scripts
 docs/              # roadmap and notes
 ```
 

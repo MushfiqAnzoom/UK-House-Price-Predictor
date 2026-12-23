@@ -15,12 +15,12 @@ venv/
 htmlcov/
 
 # ---- Data (recreated by the download script, never committed) ----
-data/
+/data/
 
 # ---- Experiments and model artefacts ----
-mlruns/
-mlartifacts/
-models/
+/mlruns/
+/mlartifacts/
+/models/
 *.pkl
 *.joblib
 *.onnx
@@ -31,7 +31,7 @@ models/
 !tests/fixtures/*.csv
 
 # ---- Reports (e.g. Evidently HTML output) ----
-reports/
+/reports/
 
 # ---- Secrets: env files, keys, cloud config ----
 .env

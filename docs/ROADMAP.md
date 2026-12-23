@@ -22,7 +22,7 @@ flowchart TB
 
     subgraph P1["Phase 1 · Data and baseline"]
         direction LR
-        S1a["Download script<br/>Price Paid Data, Hampshire"] --> S1b["Clean and<br/>validate data"]
+        S1a["Download script<br/>Price Paid Data, East London"] --> S1b["Clean and<br/>validate data"]
         S1b --> S1c["Time-based<br/>train/test split"]
         S1c --> S1d["Baseline:<br/>median price by area"]
         S1d --> S1e["XGBoost<br/>model"]
@@ -114,7 +114,7 @@ After each phase is done:
 | Phase | What it adds | Done when | Status |
 |---|---|---|---|
 | 0. Setup | Repo, layout, safe defaults | Skeleton committed and pushed | Done |
-| 1. Data and baseline | Reproducible data pipeline, baseline vs XGBoost | One command reproduces data and metrics (MAE, MAPE) | Not started |
+| 1. Data and baseline | Reproducible data pipeline, baseline vs XGBoost | One command reproduces data and metrics (MAE, MAPE) | In progress (download script) |
 | 2. Experiment tracking | MLflow runs and model registry | Best model registered in MLflow | Not started |
 | 3. Serving | FastAPI, Pydantic, pytest, Docker | `/predict` works in a container, tests pass | Not started |
 | 4. CI/CD | GitHub Actions, deploy to OCI | Push to `main` tests, builds and deploys | Not started |

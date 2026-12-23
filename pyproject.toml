@@ -11,7 +11,11 @@ requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 # Runtime dependencies are added phase by phase, when they are first needed.
-dependencies = []
+dependencies = [
+    "pandas>=2.0",
+    "pyarrow>=14",
+    "requests>=2.31",
+]
 
 [project.optional-dependencies]
 dev = [
