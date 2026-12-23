@@ -1,0 +1,62 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# ---- Tool caches ----
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---- Data (recreated by the download script, never committed) ----
+data/
+
+# ---- Experiments and model artefacts ----
+mlruns/
+mlartifacts/
+models/
+*.pkl
+*.joblib
+*.onnx
+*.ubj
+*.parquet
+*.csv
+# ...except tiny hand-made fixtures used by tests
+!tests/fixtures/*.csv
+
+# ---- Reports (e.g. Evidently HTML output) ----
+reports/
+
+# ---- Secrets: env files, keys, cloud config ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.oci/
+oci_config
+
+# ---- Terraform state and variables ----
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# ---- Editors / OS / local Claude settings ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+
+# ---- Notebooks ----
+.ipynb_checkpoints/
