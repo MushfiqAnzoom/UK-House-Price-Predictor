@@ -113,7 +113,7 @@ After each phase is done:
 
 | Phase | What it adds | Done when | Status |
 |---|---|---|---|
-| 0. Setup | Repo, layout, safe defaults | Skeleton committed and pushed | In progress (repo linked) |
+| 0. Setup | Repo, layout, safe defaults | Skeleton committed and pushed | Done |
 | 1. Data and baseline | Reproducible data pipeline, baseline vs XGBoost | One command reproduces data and metrics (MAE, MAPE) | Not started |
 | 2. Experiment tracking | MLflow runs and model registry | Best model registered in MLflow | Not started |
 | 3. Serving | FastAPI, Pydantic, pytest, Docker | `/predict` works in a container, tests pass | Not started |
