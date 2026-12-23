@@ -14,7 +14,7 @@ import json
 import logging
 import os
 from collections.abc import Iterable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -156,16 +156,16 @@ def build_area_dataset(
         df = read_area(csv_path, area)
         logger.info("%d: %d rows in %s", year, len(df), area.name)
         frames.append(df)
+        stat = csv_path.stat()
+        downloaded_at = datetime.fromtimestamp(stat.st_mtime, tz=UTC)
         sources.append(
             {
                 "year": year,
                 "url": url,
                 "file": csv_path.name,
-                "size_bytes": csv_path.stat().st_size,
+                "size_bytes": stat.st_size,
                 "sha256": sha256sum(csv_path),
-                "downloaded_at": datetime.fromtimestamp(
-                    csv_path.stat().st_mtime, tz=timezone.utc
-                ).isoformat(timespec="seconds"),
+                "downloaded_at": downloaded_at.isoformat(timespec="seconds"),
                 "area_rows": len(df),
             }
         )
@@ -179,7 +179,7 @@ def build_area_dataset(
     combined.to_parquet(out_path, index=False)
 
     manifest = {
-        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "area": {"name": area.name, "county": area.county, "districts": list(area.districts)},
         "rows": len(combined),
         "output": out_path.name,
