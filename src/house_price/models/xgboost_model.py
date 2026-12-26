@@ -10,6 +10,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any, Self
 
 import numpy as np
@@ -19,6 +21,9 @@ import xgboost as xgb
 from house_price.features import CATEGORICAL_FEATURES, build_features
 
 DEVICES = ("cpu", "cuda")
+SAVE_FORMAT_VERSION = 1
+BOOSTER_FILE = "booster.ubj"
+META_FILE = "model_meta.json"
 MAX_ROUNDS = 5000
 EARLY_STOPPING_ROUNDS = 100
 
@@ -108,6 +113,42 @@ class XGBPriceModel:
             self._matrix(df, with_label=False), iteration_range=(0, self.n_rounds_)
         )
         return np.exp(log_pred)
+
+    def save(self, directory: Path) -> None:
+        """Save the trees (XGBoost's own format) and the metadata needed to rebuild the
+        exact training-time preprocessing (category lists, number of trees) as JSON.
+
+        Pickle is avoided on purpose: it breaks across library versions and can run
+        arbitrary code when loaded.
+        """
+        if self.booster_ is None or self.categories_ is None or self.n_rounds_ is None:
+            raise RuntimeError("model is not fitted; call fit() first")
+        directory.mkdir(parents=True, exist_ok=True)
+        self.booster_.save_model(str(directory / BOOSTER_FILE))
+        meta = {
+            "format_version": SAVE_FORMAT_VERSION,
+            "params": self.params,
+            "num_boost_round": self.num_boost_round,
+            "n_rounds": self.n_rounds_,
+            "categories": self.categories_,
+            "xgboost_version": xgb.__version__,
+        }
+        (directory / META_FILE).write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+    @classmethod
+    def load(cls, directory: Path, device: str = "cpu") -> Self:
+        """Load a model written by :meth:`save`."""
+        meta = json.loads((directory / META_FILE).read_text(encoding="utf-8"))
+        if meta.get("format_version") != SAVE_FORMAT_VERSION:
+            raise ValueError(f"unsupported model format version {meta.get('format_version')}")
+        model = cls(meta["params"], num_boost_round=meta["num_boost_round"], device=device)
+        booster = xgb.Booster()
+        booster.load_model(str(directory / BOOSTER_FILE))
+        booster.set_param({"device": device})
+        model.booster_ = booster
+        model.categories_ = meta["categories"]
+        model.n_rounds_ = meta["n_rounds"]
+        return model
 
     def feature_importance(self) -> pd.Series:
         """Total gain contributed by each feature, as a share of all gain (sums to 1)."""

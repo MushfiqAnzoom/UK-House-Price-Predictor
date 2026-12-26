@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +20,7 @@ from house_price.data.clean import clean
 from house_price.data.split import TimeSplit
 from house_price.evaluation import regression_metrics
 from house_price.models.baseline import MedianPriceBaseline
-from house_price.models.tuning import PARAM_GRID, tune_xgboost
+from house_price.models.tuning import PARAM_GRID, TuningResult, tune_xgboost
 from house_price.models.xgboost_model import XGBPriceModel
 
 logger = logging.getLogger(__name__)
@@ -64,12 +65,23 @@ def metrics_by_type(df: pd.DataFrame, pred: Any) -> dict[str, dict[str, float]]:
     return out
 
 
+@dataclass(frozen=True)
+class FinalEvaluation:
+    """Everything the final evaluation produced: a JSON-safe summary plus the fitted models
+    and tuning table, so callers can log or save them."""
+
+    summary: dict[str, Any]
+    tuning: TuningResult
+    baseline: MedianPriceBaseline
+    xgb_model: XGBPriceModel
+
+
 def final_evaluation(
     split: TimeSplit,
     device: str = "cpu",
     grid: dict[str, list[Any]] = PARAM_GRID,
     **tune_kwargs: Any,
-) -> dict[str, Any]:
+) -> FinalEvaluation:
     """Tune on validation, refit on train + validation, and score both models on test."""
     logger.info(
         "Tuning XGBoost: train %d rows, validation %d rows", len(split.train), len(split.valid)
@@ -91,7 +103,7 @@ def final_evaluation(
         "baseline": metrics_by_type(split.test, baseline.predict(split.test)),
         "xgboost": metrics_by_type(split.test, xgb_model.predict(split.test)),
     }
-    return {
+    summary = {
         "split": split.summary(),
         "refit_rows": len(full),
         "xgboost": {
@@ -103,3 +115,4 @@ def final_evaluation(
         },
         "test": test_metrics,
     }
+    return FinalEvaluation(summary=summary, tuning=tuning, baseline=baseline, xgb_model=xgb_model)

@@ -51,6 +51,6 @@ def synthetic_sales(n: int, seed: int, start: str = "2018-01-01", end: str = "20
     )
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def make_sales() -> Callable[..., pd.DataFrame]:
     return synthetic_sales

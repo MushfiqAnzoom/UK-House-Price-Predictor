@@ -1,5 +1,6 @@
 """Project settings, defined once so scripts and tests agree on paths, sources and area."""
 
+import os
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -48,3 +49,14 @@ DEFAULT_END_YEAR: int = 2025  # last full year; the current year is partial
 # The final model is refit on train + validation before scoring the test period.
 VALID_START: date = date(2024, 1, 1)
 TEST_START: date = date(2025, 1, 1)
+
+# MLflow. Local by default: a SQLite file and an artifact folder at the project root
+# (both git-ignored), pinned here so runs don't scatter across working directories.
+# Set MLFLOW_TRACKING_URI to use a tracking server instead.
+MLFLOW_TRACKING_URI: str = os.environ.get(
+    "MLFLOW_TRACKING_URI", f"sqlite:///{(PROJECT_ROOT / 'mlflow.db').as_posix()}"
+)
+MLFLOW_ARTIFACT_DIR: Path = PROJECT_ROOT / "mlartifacts"
+MLFLOW_EXPERIMENT: str = "east-london-house-prices"
+REGISTERED_MODEL_NAME: str = "east-london-price-model"
+CHAMPION_ALIAS: str = "champion"

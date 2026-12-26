@@ -120,3 +120,36 @@ def test_tune_picks_lowest_validation_mape(train: pd.DataFrame, valid: pd.DataFr
     assert result.best_params == {"max_depth": best_row["max_depth"], "learning_rate": 0.2}
     assert result.best_num_boost_round == best_row["num_boost_round"]
     assert type(result.best_params["max_depth"]) is int  # plain Python types, not numpy
+
+
+# ---- save / load -----------------------------------------------------------------------
+
+
+def test_save_and_load_give_identical_predictions(
+    train: pd.DataFrame, valid: pd.DataFrame, tmp_path
+) -> None:
+    model = XGBPriceModel(FAST, num_boost_round=50).fit(train)
+    model.save(tmp_path / "m")
+    loaded = XGBPriceModel.load(tmp_path / "m")
+
+    np.testing.assert_allclose(loaded.predict(valid), model.predict(valid), rtol=1e-6)
+    assert loaded.categories_ == model.categories_
+    assert loaded.n_rounds_ == model.n_rounds_
+
+
+def test_save_unfitted_raises(tmp_path) -> None:
+    with pytest.raises(RuntimeError, match="not fitted"):
+        XGBPriceModel().save(tmp_path / "m")
+
+
+def test_load_rejects_unknown_format_version(train: pd.DataFrame, tmp_path) -> None:
+    import json
+
+    XGBPriceModel(FAST, num_boost_round=5).fit(train).save(tmp_path / "m")
+    meta_path = tmp_path / "m" / "model_meta.json"
+    meta = json.loads(meta_path.read_text())
+    meta["format_version"] = 999
+    meta_path.write_text(json.dumps(meta))
+
+    with pytest.raises(ValueError, match="unsupported model format"):
+        XGBPriceModel.load(tmp_path / "m")

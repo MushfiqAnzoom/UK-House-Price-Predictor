@@ -26,6 +26,17 @@ NUMERIC_FEATURES: list[str] = [
 ]
 FEATURE_COLUMNS: list[str] = CATEGORICAL_FEATURES + NUMERIC_FEATURES
 
+# The raw sale fields a model needs as input (before feature building). This is the
+# contract between training and serving.
+MODEL_INPUT_COLUMNS: list[str] = [
+    "date",
+    "postcode",
+    "property_type",
+    "old_new",
+    "duration",
+    "district",
+]
+
 
 def postcode_district(postcodes: pd.Series) -> pd.Series:
     """Return the outward code of each postcode, e.g. "E6 1AA" -> "E6".

@@ -16,6 +16,7 @@ dependencies = [
     "pyarrow>=14",
     "requests>=2.31",
     "xgboost>=2.1",
+    "mlflow>=3.0",
 ]
 
 [project.optional-dependencies]
@@ -38,3 +39,7 @@ select = ["E", "W", "F", "I", "UP", "B"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+filterwarnings = [
+    # Deprecation inside MLflow itself (pandas 3), not in this project's code.
+    "ignore:Operation with range is deprecated",
+]

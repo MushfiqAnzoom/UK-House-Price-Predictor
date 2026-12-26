@@ -52,7 +52,7 @@ def split(make_sales: MakeSales):
 
 def test_final_evaluation_reports_test_metrics_for_both_models(split) -> None:
     grid = {"max_depth": [3], "learning_rate": [0.2]}
-    results = final_evaluation(split, grid=grid, max_rounds=200, early_stopping_rounds=20)
+    results = final_evaluation(split, grid=grid, max_rounds=200, early_stopping_rounds=20).summary
 
     assert results["refit_rows"] == len(split.train) + len(split.valid)
     assert results["split"]["test"]["rows"] == len(split.test)
@@ -70,5 +70,5 @@ def test_final_evaluation_reports_test_metrics_for_both_models(split) -> None:
 
 def test_final_evaluation_result_is_json_serialisable(split) -> None:
     grid = {"max_depth": [3], "learning_rate": [0.2]}
-    results = final_evaluation(split, grid=grid, max_rounds=50, early_stopping_rounds=10)
+    results = final_evaluation(split, grid=grid, max_rounds=50, early_stopping_rounds=10).summary
     json.dumps(results)

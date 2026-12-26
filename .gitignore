@@ -20,6 +20,7 @@ htmlcov/
 # ---- Experiments and model artefacts ----
 /mlruns/
 /mlartifacts/
+/mlflow.db
 /models/
 *.pkl
 *.joblib
