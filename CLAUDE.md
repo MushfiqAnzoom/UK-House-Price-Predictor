@@ -65,6 +65,9 @@ Phase 0 (setup: repo, layout, safe defaults) comes before Phase 1.
 - Say honestly when something is wrong or bad practice.
 - At the end of each phase, help write (a) a short README section and (b) one CV bullet,
   then update the status table in `docs/ROADMAP.md`.
+- Also at the end of each phase, give the owner (c) a **concise learning summary** in chat:
+  what was built and why, the key concepts and decisions, and gotchas found along the way.
+  It is for consolidating their knowledge and spotting gaps, so keep it short and concrete.
 
 ## Rules
 
@@ -106,7 +109,10 @@ src/house_price/        # package code
   models/baseline.py    # median price by postcode district + type, with fallbacks
   models/xgboost_model.py  # XGBoost on log(price), native categoricals, cpu/cuda
   models/tuning.py      # grid search with early stopping on the validation period
-scripts/                # download_data, clean_data, train_baseline, train_xgboost
+  pipeline.py           # run_clean() and final_evaluation() (the only code touching test)
+scripts/                # run_pipeline (all steps), download_data, clean_data,
+                        # train_baseline, train_xgboost
+reports/                # git-ignored; metrics.json (test scores, params, data SHA-256s)
 tests/                  # pytest tests; tests/fixtures/ holds tiny fake CSVs
 data/                   # git-ignored
   raw/ppd/              # national yearly CSVs exactly as downloaded
@@ -134,19 +140,20 @@ python -m venv .venv
 pip install -e ".[dev]"
 ruff check .                       # lint
 pytest                             # tests (no network)
+python scripts/run_pipeline.py     # everything: download, clean, tune, score once on 2025
 python scripts/download_data.py    # download 2018-2025 and extract the area (~1.4 GB)
 python scripts/clean_data.py       # clean + validate -> data/processed/
 python scripts/train_baseline.py   # fit baseline on train, score on validation (2024)
 python scripts/train_xgboost.py    # tune XGBoost on 2024 (~30 s on CPU; --device cuda)
 ```
 
-Validation (2024) results, for reference (test 2025 scores come only from the final
-evaluation step):
+Phase 1 results (XGBoost: depth 3, lr 0.1, min_child_weight 10, 562 trees). The 2025
+test scores were produced once by `run_pipeline.py`; do not tune against them.
 
-| Model | MAE | MAPE | Median APE |
-|---|---|---|---|
-| Baseline | £132k | 27.0% | 18.8% |
-| XGBoost (depth 3, lr 0.1, mcw 10, 562 trees) | £113k | 23.7% | 15.8% |
+| Model | Valid 2024 MAPE | Test 2025 MAE | Test 2025 MAPE | Test 2025 median APE |
+|---|---|---|---|---|
+| Baseline | 27.0% | £133k | 25.8% | 18.0% |
+| XGBoost | 23.7% | £116k | 22.3% | 15.9% |
 
 Tuning is a flat plateau (23.7–24.1% MAPE across depths 2–6): the limit is the features
 (no floor area or bedrooms in Price Paid Data), not the hyperparameters.
