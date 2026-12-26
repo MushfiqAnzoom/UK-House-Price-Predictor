@@ -51,6 +51,16 @@ Phase 0 (setup: repo, layout, safe defaults) comes before Phase 1.
   results are reproducible, CI and the OCI server (ARM, no GPU) are CPU-only, and a small
   tabular XGBoost model is fast on CPU. When XGBoost is added, expose `device` as a setting
   (`cpu` default, optional `--device cuda`) rather than hard-coding the GPU.
+- **MLflow, local:** SQLite `mlflow.db` + `mlartifacts/` at the project root (git-ignored),
+  pinned in `config.py` (override with `MLFLOW_TRACKING_URI`). All MLflow code is in
+  `tracking.py`; data and model code must not import MLflow.
+- **Model packaging:** the registered model is an MLflow pyfunc that wraps the whole
+  prediction path (features + category lists + log→£), so serving passes raw sale fields
+  (`features.MODEL_INPUT_COLUMNS`) and cannot drift from training. No pickle anywhere:
+  trees are saved in XGBoost's format + JSON metadata, and the pyfunc uses MLflow
+  "models from code" (`models/pyfunc_entry.py`).
+- **Registry:** model `east-london-price-model`; serving loads `@champion`. In Phase 2 every
+  pipeline run is registered and becomes champion; Phase 5 adds the promotion gate.
 
 ## How to work with the owner
 
@@ -109,10 +119,14 @@ src/house_price/        # package code
   models/baseline.py    # median price by postcode district + type, with fallbacks
   models/xgboost_model.py  # XGBoost on log(price), native categoricals, cpu/cuda
   models/tuning.py      # grid search with early stopping on the validation period
+  models/pyfunc.py      # MLflow pyfunc wrapper (raw sale fields in, prices out)
+  models/pyfunc_entry.py   # "models from code" entry file logged with the model
   pipeline.py           # run_clean() and final_evaluation() (the only code touching test)
+  tracking.py           # MLflow: parent/child runs, log model, register + champion alias
 scripts/                # run_pipeline (all steps), download_data, clean_data,
                         # train_baseline, train_xgboost
 reports/                # git-ignored; metrics.json (test scores, params, data SHA-256s)
+mlflow.db, mlartifacts/ # git-ignored; MLflow tracking store and artifacts
 tests/                  # pytest tests; tests/fixtures/ holds tiny fake CSVs
 data/                   # git-ignored
   raw/ppd/              # national yearly CSVs exactly as downloaded
@@ -140,7 +154,8 @@ python -m venv .venv
 pip install -e ".[dev]"
 ruff check .                       # lint
 pytest                             # tests (no network)
-python scripts/run_pipeline.py     # everything: download, clean, tune, score once on 2025
+python scripts/run_pipeline.py     # everything: download, clean, tune, test, log + register
+mlflow ui --backend-store-uri sqlite:///mlflow.db   # browse runs at http://127.0.0.1:5000
 python scripts/download_data.py    # download 2018-2025 and extract the area (~1.4 GB)
 python scripts/clean_data.py       # clean + validate -> data/processed/
 python scripts/train_baseline.py   # fit baseline on train, score on validation (2024)

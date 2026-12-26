@@ -115,7 +115,7 @@ After each phase is done:
 |---|---|---|---|
 | 0. Setup | Repo, layout, safe defaults | Skeleton committed and pushed | Done |
 | 1. Data and baseline | Reproducible data pipeline, baseline vs XGBoost | One command reproduces data and metrics (MAE, MAPE) | Done (2025 test MAPE: XGBoost 22.3% vs baseline 25.8%) |
-| 2. Experiment tracking | MLflow runs and model registry | Best model registered in MLflow | Not started |
+| 2. Experiment tracking | MLflow runs and model registry | Best model registered in MLflow | Done (runs logged; champion alias in registry) |
 | 3. Serving | FastAPI, Pydantic, pytest, Docker | `/predict` works in a container, tests pass | Not started |
 | 4. CI/CD | GitHub Actions, deploy to OCI | Push to `main` tests, builds and deploys | Not started |
 | 5. Scheduled retraining | Monthly retrain with a promotion gate | New model promoted only if better | Not started |

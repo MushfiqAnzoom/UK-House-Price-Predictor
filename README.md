@@ -11,8 +11,8 @@ retraining with a promotion gate, and drift monitoring.
 
 ## Status
 
-Phases 0 (setup) and 1 (data and baseline) are done. Phase 2 (experiment tracking) is
-next. See the [roadmap](docs/ROADMAP.md) for the full plan and progress table.
+Phases 0–2 (setup, data and baseline, experiment tracking) are done. Phase 3 (serving)
+is next. See the [roadmap](docs/ROADMAP.md) for the full plan and progress table.
 
 ## Phase 1: reproducible data pipeline and baseline
 
@@ -54,6 +54,32 @@ moves the score (23.7–24.1% on 2024 across all settings tried), which points t
 features, not the model, as the limit. Joining EPC data (floor area) is the obvious next
 improvement.
 
+## Phase 2: experiment tracking and model registry (MLflow)
+
+Every pipeline run is recorded in [MLflow](https://mlflow.org/), running locally with a
+SQLite database and an artifact folder (both git-ignored, no server needed).
+
+- **One parent run per pipeline run**: the chosen XGBoost settings, validation and 2025 test
+  metrics (overall and per property type), feature importance, `metrics.json`, and tags
+  linking the run to the SHA-256 of the exact data it used.
+- **Child runs** for each of the 18 tuning combinations and for the baseline, so they can be
+  sorted and compared in the MLflow UI.
+- **Model registry**: the model is registered as `east-london-price-model`, and the
+  `champion` alias points at the version to serve. The API (Phase 3) loads
+  `models:/east-london-price-model@champion`, so deploying a new model means moving the
+  alias, not editing code. For now every run becomes champion; Phase 5 adds a gate that
+  promotes a new version only if it beats the current one.
+- **The whole prediction path is packaged**: feature building, the category lists learned
+  in training, and the conversion from log-price back to £ are saved with the trees, so
+  serving code passes raw sale fields and gets prices back. This rules out
+  training/serving skew. No pickle is used: trees use XGBoost's own format and the
+  wrapper uses MLflow's "models from code".
+
+```powershell
+python scripts/run_pipeline.py                       # train, log and register
+mlflow ui --backend-store-uri sqlite:///mlflow.db    # then open http://127.0.0.1:5000
+```
+
 ## Quickstart (Windows, PowerShell)
 
 ```powershell
@@ -66,7 +92,7 @@ pip install -e ".[dev]"
 ruff check .   # lint
 pytest         # tests
 
-python scripts/run_pipeline.py    # the whole pipeline: download, clean, tune, test on 2025
+python scripts/run_pipeline.py    # whole pipeline: download, clean, tune, test, log to MLflow
 ```
 
 The steps can also be run one at a time:
@@ -88,6 +114,7 @@ scripts/           # entry points, e.g. download and train
 tests/             # pytest tests
 data/              # git-ignored; raw/, interim/ and processed/, recreated by scripts
 reports/           # git-ignored; metrics.json from the last pipeline run
+mlflow.db          # git-ignored; MLflow runs and model registry (+ mlartifacts/)
 docs/              # roadmap and notes
 ```
 
